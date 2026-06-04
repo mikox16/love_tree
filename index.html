@@ -17,6 +17,7 @@
         .btn-container { display: flex; gap: 10px; }
         .next-btn { padding: 10px 20px; font-weight: bold; color: white; background: #d60048; border: none; border-radius: 20px; cursor: pointer; }
         .music-btn { padding: 10px 20px; background: #5c3d2e; color: white; border: none; border-radius: 20px; cursor: pointer; }
+        .click-hint { margin-top: 10px; font-size: 0.9rem; color: #d60048; font-weight: bold; text-align: center; }
     </style>
 </head>
 <body>
@@ -40,6 +41,7 @@
                 <button class="music-btn" id="musicBtn" onclick="toggleMusic()">ሙዚቃ 🎵</button>
                 <button class="next-btn" onclick="nextQuote()">ቀጣይ ➡️</button>
             </div>
+            <div class="click-hint">Click the flowers to make them fall!</div>
         </div>
         <div class="right-space"></div>
     </div>
@@ -62,7 +64,7 @@
             { text: "እመኒ ንትናገር በጽሑፍ ባሕቲቱ ለመጠን ክልኤቱ ዓመት ፡ ወእመኒ ሰማዕኩ ቃለኪ ለአሐቲ ዕለት ባሕቲታ ፡", type: "geez" },
             { text: "በአንቺ ላይ ያለኝ አድናቆት በጊዜና በማንኛውም ምክንያት አይለወጥም ። አንቺ ውበትንና መልካም ሕሊናን በአንድ ላይ ያስማማሽ ድንቅ ውብ ሴት ነሽ ።\n\nይህንን ሁሉ የምነግርሽ የሆነ ነገር እንዲፈጠር ወይም እንድትጨነቂ አይደለም እውነቱን ብቻ እንድታውቂው ነው ::", type: "amharic" },
             { text: "ለቢወኪ ንጹሐ አድናቆትየ ዘድኅረ ጽሑፍየ ፡ ሶበ ትሁብኒ ዕድለ ከመ ንትቃረብ ወከመ ታእምርኒ ፈድፋደ ፡ ሐሤትየ አልቦ ዐቅም ። እሴፎ ከመ ዝንቱ ጽኑዕ ፈቃድየ ዘተመሥረተ በጽድቅ ይገሥሶ ለልብኪ ።", type: "geez" },
-            { text: "\"ዘልፈ አከብረኪ ወአፈቅረኪ \"\n\"እንከ በእንተ ዘነገርኩኪ ዘንተ ኢትትመየጢ ላዕሌየ\"", type: "geez" }
+            { text: "\"ዘልፈ అከብረኪ ወአፈቅረኪ \"\n\"እንከ በእንተ ዘነገርኩኪ ዘንተ ኢትትመየጢ ላዕሌየ\"", type: "geez" }
         ];
 
         let currentQuoteIndex = 0;

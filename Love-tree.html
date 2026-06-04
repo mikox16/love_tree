@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Heart Tree</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background-color: #f3e9dc; min-height: 100vh; overflow: hidden; font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; align-items: center; }
+        canvas { display: block; position: absolute; top: 0; left: 0; z-index: 1; }
+        .main-container { position: relative; width: 100%; height: 100vh; display: flex; flex-direction: row; justify-content: space-between; align-items: center; padding: 0 4%; z-index: 10; pointer-events: none; }
+        .side-content { width: 380px; display: flex; flex-direction: column; gap: 15px; pointer-events: auto; }
+        .title-box h1 { color: #d60048; font-size: 2.3rem; font-family: 'Georgia', serif; }
+        .quote-card { background: rgba(255, 255, 255, 0.82); backdrop-filter: blur(10px); border-left: 5px solid #d60048; padding: 22px; border-radius: 0 15px 15px 0; box-shadow: 0 10px 30px rgba(92, 61, 46, 0.15); min-height: 240px; display: flex; align-items: center; transition: opacity 0.4s ease-in-out; }
+        .quote-box { color: #5c3d2e; font-size: 1.08rem; font-style: italic; font-weight: 600; line-height: 1.7; width: 100%; white-space: pre-line; }
+        .geez-style { color: #8a0029; font-family: 'Georgia', serif; font-size: 1.15rem; }
+        .btn-container { display: flex; gap: 10px; }
+        .next-btn { padding: 10px 20px; font-weight: bold; color: white; background: #d60048; border: none; border-radius: 20px; cursor: pointer; }
+        .music-btn { padding: 10px 20px; background: #5c3d2e; color: white; border: none; border-radius: 20px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <canvas id="treeCanvas"></canvas>
+    <audio id="bgMusic" loop>
+        <source src="music.m4a" type="audio/mp4">
+    </audio>
+
+    <div class="main-container">
+        <div class="side-content">
+            <div class="title-box">
+                <h1>The Heart Tree</h1>
+            </div>
+            
+            <div class="quote-card">
+                <div class="quote-box" id="quoteDisplay">አእምሮትኪ በዝንቱ ሕይወት ዓቢይ ብፅዕና ውእቱ ሊተ ።</div>
+            </div>
+
+            <div class="btn-container">
+                <button class="music-btn" id="musicBtn" onclick="toggleMusic()">ሙዚቃ 🎵</button>
+                <button class="next-btn" onclick="nextQuote()">ቀጣይ ➡️</button>
+            </div>
+        </div>
+        <div class="right-space"></div>
+    </div>
+
+    <script>
+        const audio = document.getElementById('bgMusic');
+        const musicBtn = document.getElementById('musicBtn');
+        function toggleMusic() {
+            if (audio.paused) { audio.play(); musicBtn.textContent = "ሙዚቃ ⏸️"; }
+            else { audio.pause(); musicBtn.textContent = "ሙዚቃ 🎵"; }
+        }
+        window.addEventListener('click', () => { if (audio.paused) { audio.play(); musicBtn.textContent = "ሙዚቃ ⏸️"; } }, { once: true });
+
+        const quotes = [
+            { text: "አእምሮትኪ በዝንቱ ሕይወት ዓቢይ ብፅዕና ውእቱ ሊተ ።", type: "geez" },
+            { text: "ፍቅርየሰ ዘልፈ ኢይትነገር በቃላት ፤ ከመ አብ ዘኢይብሎሙ ለውሉዱ በቃል \"አፈቅረክሙ\"፤ አላ ዘየሐሊ ወይሔሊ በእንቲአሆሙ መዓልተ ወሌሊተ ፈድፋደ እምኵሉ ፤ ከማሁ ፍቅርየ ዘላዕሌኪ ዕሙቅ ወጽኑዕ ውእቱ ።", type: "geez" },
+            { text: "በንግግሬ በዝምታዬ ውስጥም እንኳ ስላንች ማሰብ አላቆምም ::", type: "amharic" },
+            { text: "እምቅድመ ክልኤቱ ዓመት ፡ ርኢኩኪ በገጽ ለአሐቲ ዕለት ባሕቲታ ። እምይእቲ ዕለት አዕይንቲኪ ዘርኢኩ ነግሣ በውስተ ልብየ እስከ ዛቲ ዕለት ።", type: "geez" },
+            { text: "ዓይኖችሽን እጅግ አድርጌ እወዳቸዋለሁ ። ያማሩት ከናፍርቶችሽ የሕይወት ዛፍን ያስታውሱኛል። በተመስጦ ፎቶሽን ስመለከት እንዲህ እላለሁ፦\n\n\"ኦ መንክር ሶበ እትመላለስ በስእርተ ርእስኪ እምሰማይ ኀበ ምድር፡ ወእምምድር ኀበ ሰማይ!\" አዕሪፍየ በስእርተ ርእስኪ፡ እምዝ ሥነ ምድር ኀበ ስሜተ ሰማይ ሶበ እትመላለስ ሚ መጠን ብፅዕና እምኮነ ::", type: "mixed" },
+            { text: "እመኒ ንትናገር በጽሑፍ ባሕቲቱ ለመጠን ክልኤቱ ዓመት ፡ ወእመኒ ሰማዕኩ ቃለኪ ለአሐቲ ዕለት ባሕቲታ ፡", type: "geez" },
+            { text: "በአንቺ ላይ ያለኝ አድናቆት በጊዜና በማንኛውም ምክንያት አይለወጥም ። አንቺ ውበትንና መልካም ሕሊናን በአንድ ላይ ያስማማሽ ድንቅ ውብ ሴት ነሽ ።\n\nይህንን ሁሉ የምነግርሽ የሆነ ነገር እንዲፈጠር ወይም እንድትጨነቂ አይደለም እውነቱን ብቻ እንድታውቂው ነው ::", type: "amharic" },
+            { text: "ለቢወኪ ንጹሐ አድናቆትየ ዘድኅረ ጽሑፍየ ፡ ሶበ ትሁብኒ ዕድለ ከመ ንትቃረብ ወከመ ታእምርኒ ፈድፋደ ፡ ሐሤትየ አልቦ ዐቅም ። እሴፎ ከመ ዝንቱ ጽኑዕ ፈቃድየ ዘተመሥረተ በጽድቅ ይገሥሶ ለልብኪ ።", type: "geez" },
+            { text: "\"ዘልፈ አከብረኪ ወአፈቅረኪ \"\n\"እንከ በእንተ ዘነገርኩኪ ዘንተ ኢትትመየጢ ላዕሌየ\"", type: "geez" }
+        ];
+
+        let currentQuoteIndex = 0;
+        const quoteCard = document.querySelector('.quote-card');
+        const quoteDisplay = document.getElementById('quoteDisplay');
+        function nextQuote() {
+            quoteCard.style.opacity = 0;
+            setTimeout(() => {
+                currentQuoteIndex = (currentQuoteIndex + 1) % quotes.length;
+                const q = quotes[currentQuoteIndex];
+                quoteDisplay.textContent = q.text;
+                if (q.type === "geez" || q.type === "mixed") quoteDisplay.classList.add('geez-style');
+                else quoteDisplay.classList.remove('geez-style');
+                quoteCard.style.opacity = 1;
+            }, 400);
+        }
+
+        const canvas = document.getElementById('treeCanvas');
+        const ctx = canvas.getContext('2d');
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        let leaves = [], fallingLeaves = [], treeInitialized = false;
+        function drawHeart(x, y, size, color, angle) { ctx.save(); ctx.translate(x, y); ctx.rotate(angle); ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(-size/1.5, -size/1.5, -size*1.3, size/2, 0, size*1.2); ctx.bezierCurveTo(size*1.3, size/2, size/1.5, -size/1.5, 0, 0); ctx.fillStyle = color; ctx.fill(); ctx.restore(); }
+        function initHeartTree() {
+            leaves = []; const centerX = window.innerWidth > 768 ? canvas.width * 0.58 : canvas.width / 2; const centerY = window.innerWidth > 768 ? canvas.height * 0.45 : canvas.height * 0.52;
+            const colors = ['#ff1a53', '#ff4d79', '#ff758c', '#ffb3c6', '#ff9f1c', '#ffbf69', '#e63946', '#ff007f', '#d60048'];
+            for (let i = 0; i < 750; i++) {
+                const t = Math.random() * Math.PI * 2; const scale = Math.random() * 12 + 2; let x = 16 * Math.pow(Math.sin(t), 3) * scale; let y = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t)) * scale; x += (Math.random() - 0.5) * 35; y += (Math.random() - 0.5) * 35;
+                leaves.push({ baseX: centerX+x, baseY: centerY+y, x: centerX+x, y: centerY+y, size: Math.random()*6+7, color: colors[Math.floor(Math.random()*colors.length)], angle: (Math.random()*40-20)*Math.PI/180, swayOffset: Math.random()*100 });
+            }
+            leaves.sort((a, b) => b.baseY - a.baseY); treeInitialized = true;
+        }
+        let time = 0;
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height); time += 0.03; if (!treeInitialized) initHeartTree();
+            const centerX = window.innerWidth > 768 ? canvas.width * 0.58 : canvas.width / 2;
+            ctx.beginPath(); ctx.moveTo(centerX-22, canvas.height*0.88); ctx.lineTo(centerX+22, canvas.height*0.88); ctx.lineTo(centerX+12, (window.innerWidth>768?canvas.height*0.45:canvas.height*0.52)+80); ctx.lineTo(centerX-12, (window.innerWidth>768?canvas.height*0.45:canvas.height*0.52)+80); ctx.closePath(); ctx.fillStyle = '#0a846d'; ctx.fill();
+            leaves.forEach(leaf => { drawHeart(leaf.baseX + Math.sin(time + leaf.swayOffset) * 2, leaf.baseY, leaf.size, leaf.color, leaf.angle); });
+            fallingLeaves.forEach(p => { p.y += p.speedY; p.x += Math.sin(time + p.swayOffset) * 1.2; p.angle += p.rotateSpeed; drawHeart(p.x, p.y, p.size, p.color, p.angle); });
+            requestAnimationFrame(animate);
+        }
+        animate();
+        window.addEventListener('click', (e) => {
+            if(e.clientX < 450 && window.innerWidth > 768) return;
+            const drop = Math.min(15, leaves.length);
+            for(let i=0; i<drop; i++) {
+                const leaf = leaves.splice(Math.floor(Math.random()*leaves.length), 1)[0];
+                fallingLeaves.push({ ...leaf, speedY: Math.random()*2+1.5, rotateSpeed: Math.random()*0.06-0.03 });
+            }
+        });
+    </script>
+</body>
+</html>
